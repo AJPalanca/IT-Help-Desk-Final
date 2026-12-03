@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# SQLite database files (local data only; EF Core Migrations/ ARE tracked)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
