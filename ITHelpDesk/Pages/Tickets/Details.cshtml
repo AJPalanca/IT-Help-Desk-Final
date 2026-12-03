@@ -2,7 +2,7 @@
 @model ITHelpDesk.Pages.Tickets.DetailsModel
 @{
     ViewData["Title"] = $"Ticket #{Model.Ticket.Id}";
-    const string dateFormat = "MMM d, yyyy h:mm tt";
+    var ticket = Model.Ticket;
 }
 
 <div class="row justify-content-center">
@@ -14,37 +14,50 @@
 
         <div class="card shadow-sm">
             <div class="card-header">
-                <h1 class="h4 mb-0">Ticket #@Model.Ticket.Id: @Model.Ticket.Title</h1>
+                <h1 class="h4 mb-0 text-break">Ticket #@ticket.Id: @ticket.Title</h1>
             </div>
             <div class="card-body">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Status</dt>
-                    <dd class="col-sm-8">@Html.DisplayFor(m => m.Ticket.Status)</dd>
+                    <dt class="col-sm-4">Ticket ID</dt>
+                    <dd class="col-sm-8">#@ticket.Id</dd>
 
-                    <dt class="col-sm-4">Category</dt>
-                    <dd class="col-sm-8">@Html.DisplayFor(m => m.Ticket.Category)</dd>
+                    <dt class="col-sm-4">Title</dt>
+                    <dd class="col-sm-8 text-break">@ticket.Title</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @TicketDisplay.StatusBadgeClass(ticket.Status)">@TicketDisplay.Name(ticket.Status)</span>
+                    </dd>
 
                     <dt class="col-sm-4">Priority</dt>
-                    <dd class="col-sm-8">@Html.DisplayFor(m => m.Ticket.Priority)</dd>
+                    <dd class="col-sm-8">
+                        <span class="badge @TicketDisplay.PriorityBadgeClass(ticket.Priority)">@TicketDisplay.Name(ticket.Priority)</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@TicketDisplay.Name(ticket.Category)</dd>
 
                     <dt class="col-sm-4">Requester Name</dt>
-                    <dd class="col-sm-8">@Model.Ticket.RequesterName</dd>
+                    <dd class="col-sm-8">@ticket.RequesterName</dd>
 
                     <dt class="col-sm-4">Requester Email</dt>
-                    <dd class="col-sm-8 text-break">@Model.Ticket.RequesterEmail</dd>
+                    <dd class="col-sm-8 text-break">@ticket.RequesterEmail</dd>
 
                     <dt class="col-sm-4">Created</dt>
-                    <dd class="col-sm-8">@Model.Ticket.CreatedAt.ToLocalTime().ToString(dateFormat)</dd>
+                    <dd class="col-sm-8">@TicketDisplay.FormatDate(ticket.CreatedAt)</dd>
 
                     <dt class="col-sm-4">Last Updated</dt>
-                    <dd class="col-sm-8">@Model.Ticket.UpdatedAt.ToLocalTime().ToString(dateFormat)</dd>
+                    <dd class="col-sm-8">@TicketDisplay.FormatDate(ticket.UpdatedAt)</dd>
 
                     <dt class="col-sm-4">Description</dt>
-                    <dd class="col-sm-8 text-break" style="white-space: pre-line">@Model.Ticket.Description</dd>
+                    <dd class="col-sm-8 text-break mb-0" style="white-space: pre-line">@ticket.Description</dd>
                 </dl>
             </div>
         </div>
 
-        <a asp-page="Create" class="btn btn-outline-secondary mt-3">Submit another ticket</a>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a asp-page="Index" class="btn btn-outline-secondary">Back to Tickets</a>
+            <a asp-page="Create" class="btn btn-outline-primary">Submit another ticket</a>
+        </div>
     </div>
 </div>

@@ -1,0 +1,109 @@
+@page
+@model ITHelpDesk.Pages.Tickets.IndexModel
+@using ITHelpDesk.Models
+@{
+    ViewData["Title"] = "Tickets";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Tickets</h1>
+    <a asp-page="Create" class="btn btn-primary">Submit a Ticket</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" role="search">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="search" id="search" name="search" value="@Model.Search" class="form-control"
+                           placeholder="Title or requester name" />
+                </div>
+                <div class="col-sm-6 col-md-2">
+                    <label for="status" class="form-label">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        @foreach (var status in Enum.GetValues<TicketStatus>())
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@TicketDisplay.Name(status)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-2">
+                    <label for="category" class="form-label">Category</label>
+                    <select id="category" name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var category in Enum.GetValues<TicketCategory>())
+                        {
+                            <option value="@category" selected="@(Model.Category == category)">@TicketDisplay.Name(category)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                    <a asp-page="Index" class="btn btn-outline-secondary flex-fill">Clear Filters</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Tickets.Count == 0)
+{
+    <div class="alert alert-secondary" role="status">
+        @if (Model.HasFilters)
+        {
+            <text>No tickets match your filters. Try a different search or <a asp-page="Index" class="alert-link">clear the filters</a>.</text>
+        }
+        else
+        {
+            <text>There are no tickets yet. <a asp-page="Create" class="alert-link">Submit the first ticket</a>.</text>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted small mb-2" role="status">
+        Showing @Model.Tickets.Count @(Model.Tickets.Count == 1 ? "ticket" : "tickets")@(Model.HasFilters ? " matching your filters" : "").
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Ticket ID</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Requester Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <a asp-page="Details" asp-route-id="@ticket.Id">#@ticket.Id</a>
+                            </td>
+                            <td>
+                                <a asp-page="Details" asp-route-id="@ticket.Id" class="text-break">@ticket.Title</a>
+                            </td>
+                            <td>@ticket.RequesterName</td>
+                            <td class="text-nowrap">@TicketDisplay.Name(ticket.Category)</td>
+                            <td>
+                                <span class="badge @TicketDisplay.PriorityBadgeClass(ticket.Priority)">@TicketDisplay.Name(ticket.Priority)</span>
+                            </td>
+                            <td>
+                                <span class="badge @TicketDisplay.StatusBadgeClass(ticket.Status)">@TicketDisplay.Name(ticket.Status)</span>
+                            </td>
+                            <td class="text-nowrap">@TicketDisplay.FormatDate(ticket.CreatedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

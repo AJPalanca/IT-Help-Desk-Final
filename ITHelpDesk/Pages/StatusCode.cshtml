@@ -1,0 +1,28 @@
+@page "/StatusCode/{code:int}"
+@model StatusCodeModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? "Not Found" : "Error";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center py-5">
+        <p class="display-4 text-muted mb-2">@Model.Code</p>
+        @if (Model.IsNotFound)
+        {
+            <h1 class="h3">Page not found</h1>
+            <p class="text-muted">
+                We couldn't find what you were looking for. The ticket may not exist,
+                or the link may be mistyped. Check the ticket number and try again.
+            </p>
+        }
+        else
+        {
+            <h1 class="h3">Something went wrong</h1>
+            <p class="text-muted">The request could not be completed. Please try again.</p>
+        }
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <a asp-page="/Tickets/Index" class="btn btn-primary">Back to Tickets</a>
+            <a asp-page="/Index" class="btn btn-outline-secondary">Home</a>
+        </div>
+    </div>
+</div>

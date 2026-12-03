@@ -26,6 +26,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Show a friendly page for error status codes (e.g. 404 for an unknown ticket), keeping the original code.
+app.UseStatusCodePagesWithReExecute("/StatusCode/{0}");
+
 app.UseHttpsRedirection();
 
 app.UseRouting();
