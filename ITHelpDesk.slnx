@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ITHelpDesk.Tests/ITHelpDesk.Tests.csproj" />
+  <Project Path="ITHelpDesk/ITHelpDesk.csproj" />
+</Solution>
