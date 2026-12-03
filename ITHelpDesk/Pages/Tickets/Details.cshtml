@@ -11,6 +11,10 @@
         {
             <div class="alert alert-success" role="status">@successMessage</div>
         }
+        @if (TempData["InfoMessage"] is string infoMessage)
+        {
+            <div class="alert alert-info" role="status">@infoMessage</div>
+        }
 
         <div class="card shadow-sm">
             <div class="card-header">
@@ -54,6 +58,48 @@
                 </dl>
             </div>
         </div>
+
+        <section class="card shadow-sm mt-3" aria-labelledby="update-status-heading">
+            <div class="card-header">
+                <h2 id="update-status-heading" class="h5 mb-0">Update Status</h2>
+            </div>
+            <div class="card-body">
+                @if (Model.StatusError is string statusError)
+                {
+                    <div class="alert alert-danger" role="alert">@statusError</div>
+                }
+
+                <p class="mb-3">
+                    Current status:
+                    <span class="badge @TicketDisplay.StatusBadgeClass(ticket.Status)">@TicketDisplay.Name(ticket.Status)</span>
+                </p>
+
+                @if (Model.IsClosed)
+                {
+                    <p class="alert alert-secondary mb-0" role="note">This ticket is closed and can no longer be updated.</p>
+                }
+                else
+                {
+                    <form method="post">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-sm-8 col-md-6">
+                                <label asp-for="NewStatus" class="form-label">New status</label>
+                                <select asp-for="NewStatus" class="form-select" required>
+                                    <option value="">Select a status</option>
+                                    @foreach (var status in Model.AllowedTransitions)
+                                    {
+                                        <option value="@status">@TicketDisplay.Name(status)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-4 col-md-auto">
+                                <button type="submit" class="btn btn-primary w-100">Save Status</button>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </div>
+        </section>
 
         <div class="d-flex flex-wrap gap-2 mt-3">
             <a asp-page="Index" class="btn btn-outline-secondary">Back to Tickets</a>
