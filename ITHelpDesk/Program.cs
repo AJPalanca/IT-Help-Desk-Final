@@ -1,9 +1,22 @@
+using ITHelpDesk.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
+
+// Create or update the database, then seed demo tickets if there are none.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+    await SeedData.SeedDemoTicketsAsync(db, DateTime.UtcNow);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
