@@ -29,3 +29,36 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Dashboard: summary cards are whole-card links. Lift slightly on hover and show a clear keyboard focus ring. */
+.dashboard-card {
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.dashboard-card:hover,
+.dashboard-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.dashboard-card:focus-visible {
+  outline: 0.2rem solid #258cfb;
+  outline-offset: 2px;
+}
+
+/* Dashboard: keep the percentage column a fixed width so the progress bars line up. */
+.dashboard-percent {
+  min-width: 2.75rem;
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-card {
+    transition: none;
+  }
+
+  .dashboard-card:hover,
+  .dashboard-card:focus-visible {
+    transform: none;
+  }
+}

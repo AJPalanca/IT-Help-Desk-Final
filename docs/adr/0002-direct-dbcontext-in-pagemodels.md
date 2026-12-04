@@ -24,5 +24,14 @@ Use **A**.
 
 - Fewer files and less indirection. Each page is easy to read on its own.
 - The important logic, the status transitions and creation defaults, is unit tested with MSTest without a database.
-- Query behaviour (search, filters, dashboard statistics) is not covered by automated tests and is verified manually.
-- **Revisit if:** query logic starts being duplicated across pages, or automated tests of queries become a requirement. At that point, extract a thin service layer (option B) for the affected area.
+- Query behaviour (search, filters, status updates, guides, dashboard statistics) is covered by automated MSTest tests that construct the PageModels directly with an `AppDbContext` on an isolated in-memory SQLite database with the migrations applied. No service layer is needed to test it (see *Update 2026-12-03*).
+- Rendered UI, navigation, and responsive layout are not covered by automated tests. They are verified manually in a browser and with ad hoc HTTP verification scripts against a copy of the database.
+- **Revisit if:** query logic starts being duplicated across pages, or a query becomes hard to test through its PageModel. At that point, extract a thin service layer (option B) for the affected area.
+
+## Update 2026-12-03
+
+The decision is unchanged. This update records how it played out in the implementation.
+
+- **Testing queries did not require a service layer.** The original consequences expected query behaviour to be tested only manually, and listed "automated tests of queries" as a reason to revisit. In practice, because each PageModel takes `AppDbContext` through its constructor, tests create the PageModel with a context on an in-memory SQLite database, call its handler (e.g. `OnGetAsync`), and check the results. Ticket filtering and search, status updates, troubleshooting guides, and dashboard statistics are tested this way. Testing alone is therefore no longer a reason to extract option B.
+- **The dashboard follows the decision.** The home PageModel (`Pages/Index.cshtml.cs`) injects `AppDbContext` and calculates live statistics with two asynchronous, read-only (`AsNoTracking`) queries: one grouped count by Status, Category, and Priority, and one for the five most recent tickets. No service or repository was added.
+- **Limit:** these tests exercise PageModels and data, not rendered HTML or browser behaviour. There are no automated browser UI tests.
