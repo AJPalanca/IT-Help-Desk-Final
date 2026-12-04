@@ -123,12 +123,12 @@ There are no relationships between the two tables. They share only the `TicketCa
 | 12 demo tickets | Startup seeder, run after `Database.Migrate()` | Inserted **only if the Tickets table is empty**; must cover every category, priority, and status; timestamps relative to the current UTC time; fictional names and emails (e.g. `@example.com`) |
 
 Seeded guides:
-1. Reset your password (AccountAccess)
-2. Troubleshoot Wi-Fi connectivity (Network)
-3. Troubleshoot an unresponsive printer (Hardware)
-4. Troubleshoot Outlook not opening (Software)
-5. Troubleshoot a slow computer (Hardware)
-6. Troubleshoot application installation issues (Software)
+1. Reset Your Password (AccountAccess)
+2. Troubleshoot Wi-Fi Connectivity (Network)
+3. Troubleshoot Printer Problems (Hardware)
+4. Fix Outlook Not Opening (Software)
+5. Troubleshoot a Slow Computer (Hardware)
+6. Install an Application (Software)
 
 ---
 

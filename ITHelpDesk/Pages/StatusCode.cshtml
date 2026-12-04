@@ -11,8 +11,8 @@
         {
             <h1 class="h3">Page not found</h1>
             <p class="text-muted">
-                We couldn't find what you were looking for. The ticket may not exist,
-                or the link may be mistyped. Check the ticket number and try again.
+                We couldn't find what you were looking for. The ticket or guide may not exist,
+                or the link may be mistyped. Check the link or ticket number and try again.
             </p>
         }
         else
@@ -22,6 +22,7 @@
         }
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
             <a asp-page="/Tickets/Index" class="btn btn-primary">Back to Tickets</a>
+            <a asp-page="/Guides/Index" class="btn btn-outline-secondary">Troubleshooting Guides</a>
             <a asp-page="/Index" class="btn btn-outline-secondary">Home</a>
         </div>
     </div>

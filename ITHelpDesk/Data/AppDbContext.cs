@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Ticket> Tickets => Set<Ticket>();
 
+    public DbSet<TroubleshootingGuide> TroubleshootingGuides => Set<TroubleshootingGuide>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // SQLite does not store DateTimeKind; timestamps are always saved as UTC,
@@ -32,6 +34,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             ticket.Property(t => t.CreatedAt).HasConversion(utcConverter);
             ticket.Property(t => t.UpdatedAt).HasConversion(utcConverter);
+        });
+
+        modelBuilder.Entity<TroubleshootingGuide>(guide =>
+        {
+            guide.HasKey(g => g.Id);
+
+            guide.Property(g => g.Title).IsRequired().HasMaxLength(TroubleshootingGuide.TitleMaxLength);
+            guide.Property(g => g.Summary).IsRequired().HasMaxLength(TroubleshootingGuide.SummaryMaxLength);
+            guide.Property(g => g.Content).IsRequired();
+
+            // Stored as a readable string, like Ticket.Category.
+            guide.Property(g => g.Category).HasConversion<string>().HasMaxLength(20);
+
+            // Guides are part of the migrations, with fixed IDs, so they are never duplicated on restart.
+            guide.HasData(GuideSeedData.CreateGuides());
         });
     }
 }

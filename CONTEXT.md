@@ -88,12 +88,12 @@ Open ──► InProgress ──► Resolved ──► Closed (final)
 ### Seeding
 - All seed data is fictional.
 - **Guides:** 6 guides seeded via EF Core `HasData` (part of migrations):
-  1. Reset your password (AccountAccess)
-  2. Troubleshoot Wi-Fi connectivity (Network)
-  3. Troubleshoot an unresponsive printer (Hardware)
-  4. Troubleshoot Outlook not opening (Software)
-  5. Troubleshoot a slow computer (Hardware)
-  6. Troubleshoot application installation issues (Software)
+  1. Reset Your Password (AccountAccess)
+  2. Troubleshoot Wi-Fi Connectivity (Network)
+  3. Troubleshoot Printer Problems (Hardware)
+  4. Fix Outlook Not Opening (Software)
+  5. Troubleshoot a Slow Computer (Hardware)
+  6. Install an Application (Software)
 - **Demo tickets:** 12 fictional tickets (fictional names, `@example.com` emails) covering every category, priority, and status, seeded at startup **only when the Tickets table is empty**. Existing tickets are never overwritten or duplicated on restart. (Not `HasData`, because timestamps are relative to "now".)
 
 ### Dates and times

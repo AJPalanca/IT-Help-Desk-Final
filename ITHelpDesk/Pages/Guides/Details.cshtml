@@ -1,0 +1,45 @@
+@page "{id:int}"
+@model ITHelpDesk.Pages.Guides.DetailsModel
+@using ITHelpDesk.Pages.Tickets
+@{
+    ViewData["Title"] = Model.Guide.Title;
+    var guide = Model.Guide;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-page="Index">Troubleshooting Guides</a></li>
+                <li class="breadcrumb-item active text-break" aria-current="page">@guide.Title</li>
+            </ol>
+        </nav>
+
+        <article class="card shadow-sm">
+            <div class="card-header">
+                <h1 class="h4 mb-2 text-break">@guide.Title</h1>
+                <a asp-page="Index" asp-route-category="@guide.Category" class="badge text-bg-light border text-decoration-none"
+                   title="Show all @TicketDisplay.Name(guide.Category) guides">@TicketDisplay.Name(guide.Category)</a>
+            </div>
+            <div class="card-body">
+                <p class="lead">@guide.Summary</p>
+                <h2 class="h5">Steps</h2>
+                @* Plain text, HTML-encoded by Razor; pre-line keeps the line breaks between steps. *@
+                <div class="text-break lh-lg" style="white-space: pre-line">@guide.Content</div>
+            </div>
+        </article>
+
+        <section class="alert alert-info mt-3 mb-0" aria-labelledby="still-need-help-heading">
+            <h2 id="still-need-help-heading" class="h6">Still need help?</h2>
+            <p class="mb-0">
+                If these steps did not fix your problem, submit a ticket and the IT team will help you.
+                Mention which steps you have already tried.
+            </p>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a asp-page="Index" class="btn btn-outline-secondary">Back to Guides</a>
+            <a asp-page="/Tickets/Create" class="btn btn-primary">Submit a Ticket</a>
+        </div>
+    </div>
+</div>
