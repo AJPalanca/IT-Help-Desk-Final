@@ -122,7 +122,7 @@ Open ──► InProgress ──► Resolved ──► Closed (final)
 
 ### View ticket details / update status (`/Tickets/Details/{id}`)
 - Displays all 10 ticket fields (read-only) in a Bootstrap card.
-- Status update form: dropdown of allowed transitions only, plus a Save button.
+- Status update form: dropdown of allowed transitions only, plus a **Save Status** button.
 - On success: POST-Redirect-GET with the success message "Status updated to …".
 - Invalid transition attempt: validation message displayed.
 - Closed tickets: form hidden; message "This ticket is closed and can no longer be updated."
@@ -199,7 +199,7 @@ Implement only after all core functionality is complete.
 ## Testing
 
 - **MSTest — unit tests (no database):** every valid transition, invalid transitions (including step-skipping and any change from Closed), same-status no-op leaving `UpdatedAt` unchanged, `UpdatedAt` set on valid change, `GetAllowedTransitions` for each status, and creation defaults (Status Open, `CreatedAt` and `UpdatedAt` both equal the supplied UTC time). Also the submission input model's validation, `TicketDisplay` names and badge classes, and the demo ticket seed data.
-- **MSTest — database query and PageModel tests:** Razor PageModels are constructed directly with an `AppDbContext` on an isolated in-memory SQLite database (or a uniquely named temporary file for the restart test) with the app's migrations applied (no web server or browser). They cover ticket submission, ticket list search and filtering, status updates, troubleshooting guide listing and details, guide seeding, and dashboard statistics (status counts, active counts by category and priority, zero counts, recent tickets, empty database, and updates after new tickets and status changes).
+- **MSTest — database query and PageModel tests:** Razor PageModels are constructed directly with an `AppDbContext` on an isolated in-memory SQLite database (or uniquely named temporary files for the two restart tests) with the app's migrations applied (no web server or browser). They cover ticket submission, ticket list search and filtering, status updates, troubleshooting guide listing and details, guide seeding, and dashboard statistics (status counts, active counts by category and priority, zero counts, recent tickets, empty database, and updates after new tickets and status changes).
 - **Manual browser testing and HTTP verification scripts:** rendered UI and markup, navigation and links (including dashboard cards, quick actions, and recent-ticket links), form submission through the real pages, 404 pages, and responsive layout at desktop and mobile widths. HTTP verification scripts are ad hoc (not part of the repository or `dotnet test`) and run against the app using a copy of the database, never the working one. There are no automated browser UI tests.
 
 ## Decisions
