@@ -134,9 +134,15 @@ Open ──► InProgress ──► Resolved ──► Closed (final)
 - Detail page renders plain-text content with clearly formatted steps, plus a Back to Guides link.
 - Nonexistent guide → 404 with a helpful Not Found page.
 
-### Home (`/`)
+### Home — IT Help Desk Dashboard (`/`)
 - Core: simple home page with navigation to the core features.
-- Stretch: replaced by the Dashboard (see below).
+- Stretch (**implemented**): the home page is the IT Help Desk Dashboard, which replaces the default template content.
+  - Welcome heading and quick actions: **Submit Ticket**, **View Tickets**, **Troubleshooting Guides**.
+  - Five summary cards (Total Tickets, Open, In Progress, Resolved, Closed). Each card links to the ticket list using its existing query string (`/Tickets`, `/Tickets?status=Open`, …).
+  - Active ticket counts by Category and by Priority, in Bootstrap tables with a count, a progress bar, and a percentage of active tickets. Every category and priority is listed, including those with zero tickets.
+  - The five most recently created tickets (newest first, same ordering as the ticket list), each linked to its details page.
+  - Empty state when there are no tickets.
+  - Statistics are live: calculated from the database on every request with two asynchronous, read-only (`AsNoTracking`) queries in the home PageModel — one grouped count by Status, Category, and Priority, and one for the five most recent tickets.
 
 **Navigation:** Home · Submit Ticket · Tickets · Troubleshooting Guides. The template Privacy page is removed.
 
@@ -156,7 +162,7 @@ Open ──► InProgress ──► Resolved ──► Closed (final)
 
 ### Optional / stretch features
 Implement only after all core functionality is complete.
-- **Dashboard as the home page:**
+- **Dashboard as the home page** (**implemented** — see *Home* above):
   - Five count cards (Total, Open, In Progress, Resolved, Closed), each linking to the matching filtered ticket list.
   - Active ticket counts grouped by Category and by Priority (Bootstrap tables).
   - Five most recent tickets, linked to their details pages.
@@ -177,7 +183,7 @@ Implement only after all core functionality is complete.
 - Charts / charting libraries.
 - Service layer, repository, or Unit of Work patterns.
 - Email notifications.
-- Automated tests for queries and UI (search, filtering, and pages are tested manually).
+- Automated browser (end-to-end) UI tests. Rendered pages, navigation, and responsive layout are verified manually (see Testing). Database queries and PageModel behavior *are* covered by automated tests.
 
 ---
 
@@ -192,8 +198,9 @@ Implement only after all core functionality is complete.
 
 ## Testing
 
-- **MSTest (automated):** every valid transition, invalid transitions (including step-skipping and any change from Closed), same-status no-op leaving `UpdatedAt` unchanged, `UpdatedAt` set on valid change, `GetAllowedTransitions` for each status, and creation defaults (Status Open, `CreatedAt` and `UpdatedAt` both equal the supplied UTC time).
-- **Manual:** ticket submission and validation, persistence across restarts (no duplicate seed data), search and filtering, status updates through the UI, 404 handling, and troubleshooting guides.
+- **MSTest — unit tests (no database):** every valid transition, invalid transitions (including step-skipping and any change from Closed), same-status no-op leaving `UpdatedAt` unchanged, `UpdatedAt` set on valid change, `GetAllowedTransitions` for each status, and creation defaults (Status Open, `CreatedAt` and `UpdatedAt` both equal the supplied UTC time). Also the submission input model's validation, `TicketDisplay` names and badge classes, and the demo ticket seed data.
+- **MSTest — database query and PageModel tests:** Razor PageModels are constructed directly with an `AppDbContext` on an isolated in-memory SQLite database (or a uniquely named temporary file for the restart test) with the app's migrations applied (no web server or browser). They cover ticket submission, ticket list search and filtering, status updates, troubleshooting guide listing and details, guide seeding, and dashboard statistics (status counts, active counts by category and priority, zero counts, recent tickets, empty database, and updates after new tickets and status changes).
+- **Manual browser testing and HTTP verification scripts:** rendered UI and markup, navigation and links (including dashboard cards, quick actions, and recent-ticket links), form submission through the real pages, 404 pages, and responsive layout at desktop and mobile widths. HTTP verification scripts are ad hoc (not part of the repository or `dotnet test`) and run against the app using a copy of the database, never the working one. There are no automated browser UI tests.
 
 ## Decisions
 

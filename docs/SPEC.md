@@ -1,8 +1,9 @@
 # IT Help Desk Ticket Management System — Specification
 
-**Version:** 1.0
-**Date:** 2026-12-02
-**Status:** Ready for implementation - proposed scope
+**Version:** 1.1
+**Date:** 2026-12-03
+**Status:** Implemented — core requirements and stretch feature S-1 (Dashboard). S-2 is not implemented.
+**Revision 1.1:** records the implemented Dashboard (§10) and the actual testing approach (§9): automated tests now also cover database queries and PageModel behavior; rendered UI is verified manually. Functional requirements, architecture, and scope are unchanged.
 **Related documents:** [CONTEXT.md](../CONTEXT.md) · [ADR 0001](adr/0001-shared-access-without-authentication.md) · [ADR 0002](adr/0002-direct-dbcontext-in-pagemodels.md)
 
 The key words **MUST**, **SHOULD**, and **MAY** indicate requirement strength.
@@ -19,7 +20,7 @@ A simple, professional web application for submitting and tracking IT support ti
 3. Let users find, view, and track tickets.
 4. Let tickets move through a controlled status workflow.
 5. Reduce ticket volume by offering self-service troubleshooting guides.
-6. Keep the codebase simple, clean, and maintainable, with automated tests for the core business rules.
+6. Keep the codebase simple, clean, and maintainable, with automated tests for the core business rules and the database queries behind each page.
 
 ### 1.2 Technology stack
 
@@ -176,7 +177,7 @@ The top navbar (shared `_Layout`) contains: **Home · Submit Ticket · Tickets �
 
 | Page | Route | Purpose |
 |---|---|---|
-| Home | `/` | Welcome text and links/buttons to core features (replaced by the Dashboard if the stretch goal is implemented) |
+| Home | `/` | IT Help Desk Dashboard (stretch S-1, implemented — see §10): welcome text, quick actions to the core features, and live ticket statistics |
 | Submit Ticket | `/Tickets/Create` | Ticket submission form |
 | Tickets | `/Tickets` | Filterable, searchable ticket list |
 | Ticket Details | `/Tickets/Details/{id}` | Full ticket view and status update |
@@ -299,8 +300,18 @@ Razor Pages (PageModels)  ── inject ──►  AppDbContext (EF Core)  ─�
 
 ## 9. Testing requirements
 
-### 9.1 Automated (MSTest, `ITHelpDesk.Tests`)
-These are pure unit tests against the `Ticket` entity, with no database.
+All automated tests are MSTest tests in `ITHelpDesk.Tests` and run with `dotnet test`. Testing has three layers:
+
+| Layer | What it covers | How |
+|---|---|---|
+| Unit tests (§9.1) | Business rules on the `Ticket` entity and other pure C# code | MSTest, no database |
+| Query and PageModel tests (§9.2) | Database queries and Razor PageModel behavior | MSTest, isolated in-memory SQLite database |
+| Manual and HTTP verification (§9.3) | Rendered UI, navigation, and responsive layout | Browser and ad hoc HTTP scripts against a copy of the database |
+
+There are **no automated browser (end-to-end) UI tests**.
+
+### 9.1 Automated unit tests (MSTest, no database)
+The core business-rule tests are pure unit tests against the `Ticket` entity, with no database.
 
 | Area | Required tests |
 |---|---|
@@ -312,7 +323,23 @@ These are pure unit tests against the `Ticket` entity, with no database.
 
 Data-driven tests (`[DataRow]`) SHOULD be used for the transition matrices.
 
-### 9.2 Manual test checklist
+Other unit tests cover the submission input model's validation (required fields, length limits, email format, Priority default), `TicketDisplay` display names and badge classes, and the demo ticket seed data (12 tickets covering every category, priority, and status, with fictional `@example.com` emails).
+
+### 9.2 Automated query and PageModel tests (MSTest, in-memory SQLite)
+Razor PageModels are constructed directly with an `AppDbContext` connected to an isolated in-memory SQLite database (one persistence test uses a uniquely named temporary database file instead). The app's migrations are applied, and demo tickets are seeded where needed. There is no web server or browser, so these tests check PageModel results and data, not rendered HTML.
+
+| Area | Covered behavior |
+|---|---|
+| Submit Ticket | Valid submission saves an Open ticket with UTC timestamps and redirects with the success message; invalid input redisplays the form and creates no ticket |
+| Ticket list | Newest-first ordering; case-insensitive partial search on title and requester name; Status and Category filters, individually and combined; ignored blank or undefined values; listing does not modify tickets |
+| Ticket details and status update | Only allowed transitions are offered; valid transitions persist `Status` and `UpdatedAt`; same status is a no-op; invalid, missing, or tampered transitions show a validation message and change nothing; Closed tickets cannot change; unknown ids return 404; a status change persists across a restart and appears in the ticket list filters |
+| Troubleshooting guides | Listing, category filter, details, unknown id returns 404; guides are seeded exactly once by the migrations |
+| Dashboard (S-1) | Total and per-status counts; active counts by Category and Priority excluding Closed tickets; zero-count categories and priorities; the five most recent tickets and their ordering; empty database; counts after a new ticket and after status changes; loading does not modify tickets |
+
+### 9.3 Manual browser testing and HTTP verification
+Rendered UI behavior is verified manually in a browser and with ad hoc HTTP verification scripts (not part of the repository or `dotnet test`). Verification runs against a **copy** of the database, never the working `helpdesk.db`.
+
+Manual test checklist:
 - [ ] Submit a valid ticket. Verify the redirect, the message, and the stored values.
 - [ ] Submit invalid forms (empty, too long, bad email, no category). Verify errors and preserved input.
 - [ ] Restart the app. Verify tickets persist and seed data is not duplicated.
@@ -322,6 +349,10 @@ Data-driven tests (`[DataRow]`) SHOULD be used for the transition matrices.
 - [ ] 404 for nonexistent ticket and guide ids.
 - [ ] Guides: list, category filter, detail formatting.
 - [ ] Responsive layout at a mobile width.
+- [ ] Dashboard: each summary card opens the matching ticket list, and its count equals the number of tickets listed there.
+- [ ] Dashboard: quick actions and recent-ticket links open the correct pages.
+- [ ] Dashboard: counts change after submitting a ticket and after status changes, once the page is reloaded.
+- [ ] Dashboard: empty-state message when no tickets exist; badges and summaries readable without relying on color.
 
 ---
 
@@ -335,8 +366,23 @@ These are to be implemented **only after all core requirements and acceptance cr
 - Quick-action buttons: **Submit a Ticket, View Tickets, Browse Guides**.
 - Bootstrap components only, with no charting libraries. Statistics are calculated directly from the database.
 
+**Status: Implemented.** Implementation notes:
+- The page is titled **IT Help Desk Dashboard**, with a short welcome message. It replaces the default template content at `/`.
+- The quick actions are labelled **Submit Ticket**, **View Tickets**, and **Troubleshooting Guides**.
+- The count cards are whole-card links that reuse the ticket list's existing `status` query-string parameter. Status cards show the standard status badge.
+- The grouped summaries are Bootstrap tables listing every Category and every Priority, including those with zero active tickets. Each row shows the count, a Bootstrap progress bar, and the percentage of active tickets as text. Priority rows use the standard priority badges.
+- The recent-tickets table shows Ticket ID, Title, Category, Priority, Status, and Created date. It uses the same ordering as the ticket list (`CreatedAt` descending, then `Id` descending), includes Closed tickets, and shows an empty-state message when no tickets exist.
+- **Live statistics:** the home PageModel injects `AppDbContext` (ADR 0002) and runs two asynchronous, read-only (`AsNoTracking`) EF Core queries on every request:
+  1. one grouped count by Status, Category, and Priority, from which the total, per-status, and active-by-Category and active-by-Priority counts are summed, so all counts come from one consistent snapshot;
+  2. one query for the five most recently created tickets.
+- Nothing is cached or hardcoded, so a reload reflects newly submitted tickets and status changes. The dashboard never modifies tickets.
+- Display names, badge colors, and dates reuse the `TicketDisplay` helper shared with the ticket pages.
+- No new dependencies, services, or schema changes.
+
 ### S-2 Dynamic guide recommendations
 - On the Submit Ticket page, show guides matching the selected Category.
+
+**Status: Not implemented.**
 
 ---
 
@@ -353,4 +399,4 @@ These are to be implemented **only after all core requirements and acceptance cr
 - Charts and charting libraries
 - Service layer, repository, and Unit of Work patterns
 - Email notifications
-- Automated tests for queries and UI (search, filtering, and pages are tested manually)
+- Automated browser (end-to-end) UI tests (rendered pages, navigation, and responsive layout are verified manually, §9.3; queries and PageModel behavior are covered by automated tests, §9.2)
