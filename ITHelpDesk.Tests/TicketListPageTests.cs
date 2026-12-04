@@ -75,6 +75,26 @@ public sealed class TicketListPageTests
     }
 
     [TestMethod]
+    [DataRow("Élodie")]       // "Élodie": exactly as stored, accented capital
+    [DataRow("Écran")]        // "Écran": exactly as stored, in the title
+    [DataRow("lodie MART")]        // ASCII letters still match in any case
+    [DataRow("JOSÉ")]         // "JOSÉ": accented letter stored lower-case still matches in any case
+    [DataRow("josé")]         // "josé"
+    public async Task Search_NonAsciiText_MatchesWhenTypedAsStored(string search)
+    {
+        // SQLite's lower() only folds ASCII letters, so "É" stays "É" in the database.
+        _db.Tickets.Add(Ticket.Create("Écran noir", "The screen is black.", "Élodie Martin",
+            "elodie.martin@example.com", TicketCategory.Hardware, TicketPriority.Low, SeedNowUtc.AddMinutes(1)));
+        _db.Tickets.Add(Ticket.Create("Clavier", "Keys stick.", "José García",
+            "jose.garcia@example.com", TicketCategory.Hardware, TicketPriority.Low, SeedNowUtc.AddMinutes(2)));
+        await _db.SaveChangesAsync();
+
+        var expected = search.StartsWith("jos", StringComparison.OrdinalIgnoreCase) ? 14 : 13;
+
+        CollectionAssert.AreEqual(new[] { expected }, Ids(await LoadAsync(search: search)));
+    }
+
+    [TestMethod]
     public async Task Search_DoesNotMatchDescriptionOrEmail()
     {
         // "charging" only appears in a description; "example.com" only in emails.

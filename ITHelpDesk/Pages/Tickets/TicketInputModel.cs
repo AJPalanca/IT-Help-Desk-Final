@@ -14,9 +14,14 @@ public class TicketInputModel
     [StringLength(Ticket.TitleMaxLength, ErrorMessage = "Title must be {1} characters or fewer.")]
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Line breaks are stored as "\n". Browsers submit each textarea line break as "\r\n" but
+    /// count it as one character in the client-side length check, so it is normalized here,
+    /// before validation, to make the server count the same way as the browser.
+    /// </summary>
     [Required(ErrorMessage = "Please describe the problem.")]
     [StringLength(Ticket.DescriptionMaxLength, ErrorMessage = "Description must be {1} characters or fewer.")]
-    public string Description { get; set; } = string.Empty;
+    public string Description { get; set => field = value?.Replace("\r\n", "\n") ?? string.Empty; } = string.Empty;
 
     [Display(Name = "Requester Name")]
     [Required(ErrorMessage = "Please enter your name.")]

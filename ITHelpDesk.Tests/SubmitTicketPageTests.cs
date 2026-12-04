@@ -146,6 +146,64 @@ public sealed class SubmitTicketPageTests
     }
 
     [TestMethod]
+    public async Task ValidSubmission_CrlfDescriptionAtBrowserLimit_IsSavedWithLfLineBreaks()
+    {
+        var input = TicketInputModelTests.ValidInput();
+        input.Description = TicketInputModelTests.BrowserSubmittedDescription(Ticket.DescriptionMaxLength, lineBreaks: 9);
+        Assert.IsEmpty(TicketInputModelTests.Validate(input));
+
+        await using (var db = NewDbContext())
+        {
+            Assert.IsInstanceOfType<RedirectToPageResult>(await NewCreatePage(db, input).OnPostAsync());
+        }
+
+        await using var verifyDb = NewDbContext();
+        var saved = await verifyDb.Tickets.SingleAsync(t => t.Id == 13);
+        Assert.AreEqual(Ticket.DescriptionMaxLength, saved.Description.Length);
+        Assert.DoesNotContain("\r", saved.Description);
+        Assert.AreEqual(9, saved.Description.Count(c => c == '\n'));
+    }
+
+    [TestMethod]
+    public async Task SubmittedTicket_PersistsAcrossRestart_WithFileDatabase()
+    {
+        // An isolated, throwaway database file: never the app's helpdesk.db.
+        var path = Path.Combine(Path.GetTempPath(), $"helpdesk-submit-test-{Guid.NewGuid():N}.db");
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite($"Data Source={path};Pooling=False").Options;
+        var input = TicketInputModelTests.ValidInput();
+        try
+        {
+            await using (var db = new AppDbContext(options))
+            {
+                await db.Database.MigrateAsync();
+                await SeedData.SeedDemoTicketsAsync(db, SeedNowUtc);
+                Assert.IsInstanceOfType<RedirectToPageResult>(await NewCreatePage(db, input).OnPostAsync());
+            }
+
+            // "Restart": a new context, then migrations and seeding run again as at startup.
+            await using (var db = new AppDbContext(options))
+            {
+                await db.Database.MigrateAsync();
+                await SeedData.SeedDemoTicketsAsync(db, SeedNowUtc.AddDays(1));
+
+                Assert.AreEqual(13, await db.Tickets.CountAsync());
+                var saved = await db.Tickets.AsNoTracking().SingleAsync(t => t.Id == 13);
+                Assert.AreEqual(input.Title, saved.Title);
+                Assert.AreEqual(input.Description, saved.Description);
+                Assert.AreEqual(input.RequesterEmail, saved.RequesterEmail);
+                Assert.AreEqual(TicketStatus.Open, saved.Status);
+                Assert.AreEqual(DateTimeKind.Utc, saved.CreatedAt.Kind);
+                Assert.AreEqual(saved.CreatedAt, saved.UpdatedAt);
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
     public async Task Details_RepeatedGets_DoNotCreateTickets()
     {
         await using var db = NewDbContext();
