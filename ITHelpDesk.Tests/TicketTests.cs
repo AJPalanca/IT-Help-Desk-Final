@@ -49,6 +49,16 @@ public sealed class TicketTests
         Assert.AreEqual(0, ticket.Id);
     }
 
+    [TestMethod]
+    public void SystemSetFields_CannotBeSetFromOutsideTheEntity()
+    {
+        foreach (var name in new[] { nameof(Ticket.Id), nameof(Ticket.Status), nameof(Ticket.CreatedAt), nameof(Ticket.UpdatedAt) })
+        {
+            var setter = typeof(Ticket).GetProperty(name)!.SetMethod;
+            Assert.IsTrue(setter is null || !setter.IsPublic, $"{name} must not have a public setter.");
+        }
+    }
+
     // ---- Valid transitions ----
 
     [TestMethod]

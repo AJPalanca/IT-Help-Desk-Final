@@ -4,23 +4,22 @@
     ViewData["Title"] = "Error";
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to the <strong>Development</strong> environment displays detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+@* Shown for unhandled exceptions outside Development (UseExceptionHandler). No exception details are displayed. *@
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center py-5">
+        <h1 class="h3">Something went wrong</h1>
+        <p class="text-muted">
+            An unexpected error occurred while processing your request. Please try again.
+            If the problem continues, note the time and what you were doing.
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted">Request ID: <code>@Model.RequestId</code></p>
+        }
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <a asp-page="/Index" class="btn btn-primary">Home</a>
+            <a asp-page="/Tickets/Index" class="btn btn-outline-secondary">Back to Tickets</a>
+            <a asp-page="/Guides/Index" class="btn btn-outline-secondary">Troubleshooting Guides</a>
+        </div>
+    </div>
+</div>

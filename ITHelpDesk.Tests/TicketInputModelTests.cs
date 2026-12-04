@@ -94,6 +94,85 @@ public sealed class TicketInputModelTests
         AssertInvalid(input, nameof(TicketInputModel.RequesterEmail));
     }
 
+    // ---- Description line breaks (browser counts "\n", but submits "\r\n") ----
+
+    [TestMethod]
+    public void Description_CrlfLineBreaks_AreNormalizedToLf()
+    {
+        var input = ValidInput();
+        input.Description = "Line one\r\nLine two\r\n\r\nLine four";
+
+        Assert.AreEqual("Line one\nLine two\n\nLine four", input.Description);
+    }
+
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(9)]
+    [DataRow(500)]
+    public void Description_AtMaxLengthAsCountedByBrowser_WithCrlfLineBreaks_IsValid(int lineBreaks)
+    {
+        var input = ValidInput();
+        input.Description = BrowserSubmittedDescription(Ticket.DescriptionMaxLength, lineBreaks);
+
+        Assert.AreEqual(Ticket.DescriptionMaxLength, input.Description.Length);
+        Assert.IsEmpty(Validate(input));
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(9)]
+    [DataRow(500)]
+    public void Description_OneOverMaxLengthAsCountedByBrowser_WithCrlfLineBreaks_IsInvalid(int lineBreaks)
+    {
+        var input = ValidInput();
+        input.Description = BrowserSubmittedDescription(Ticket.DescriptionMaxLength + 1, lineBreaks);
+
+        AssertInvalid(input, nameof(TicketInputModel.Description));
+    }
+
+    [TestMethod]
+    public void Description_OnlyLineBreaks_IsInvalid()
+    {
+        var input = ValidInput();
+        input.Description = "\r\n\r\n";
+
+        AssertInvalid(input, nameof(TicketInputModel.Description));
+    }
+
+    [TestMethod]
+    public void Description_Null_AsBoundFromAnEmptyField_IsInvalid()
+    {
+        var input = ValidInput();
+        input.Description = null!;
+
+        AssertInvalid(input, nameof(TicketInputModel.Description));
+    }
+
+    // ---- Overposting ----
+
+    [TestMethod]
+    public void InputModel_ExposesOnlyRequesterEnteredFields()
+    {
+        var properties = typeof(TicketInputModel).GetProperties().Select(p => p.Name).ToArray();
+
+        CollectionAssert.AreEquivalent(
+            new[]
+            {
+                nameof(TicketInputModel.Title), nameof(TicketInputModel.Description),
+                nameof(TicketInputModel.RequesterName), nameof(TicketInputModel.RequesterEmail),
+                nameof(TicketInputModel.Category), nameof(TicketInputModel.Priority),
+            },
+            properties);
+    }
+
+    /// <summary>
+    /// A description as a browser submits it: <paramref name="browserLength"/> characters when each
+    /// line break counts as one (the client-side check), sent with "\r\n" line breaks.
+    /// </summary>
+    internal static string BrowserSubmittedDescription(int browserLength, int lineBreaks) =>
+        string.Concat(Enumerable.Repeat("a\r\n", lineBreaks)) + new string('a', browserLength - 2 * lineBreaks);
+
     internal static TicketInputModel ValidInput() => new()
     {
         Title = "Monitor flickers",
