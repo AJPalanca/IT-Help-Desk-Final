@@ -1,0 +1,83 @@
+@page
+@model ITHelpDesk.Pages.Guides.IndexModel
+@using ITHelpDesk.Models
+@using ITHelpDesk.Pages.Tickets
+@{
+    ViewData["Title"] = "Troubleshooting Guides";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h2 mb-0">Troubleshooting Guides</h1>
+    <a asp-page="/Tickets/Create" class="btn btn-outline-primary">Submit a Ticket</a>
+</div>
+<p class="text-muted mb-3">
+    Many common problems can be fixed in a few minutes. Find a guide for your problem and follow the steps.
+</p>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" role="search">
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-6 col-md-4">
+                    <label for="category" class="form-label">Category</label>
+                    <select id="category" name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var category in Enum.GetValues<TicketCategory>())
+                        {
+                            <option value="@category" selected="@(Model.Category == category)">@TicketDisplay.Name(category)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                    <a asp-page="Index" class="btn btn-outline-secondary flex-fill">Clear Filters</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Guides.Count == 0)
+{
+    <div class="alert alert-secondary" role="status">
+        @if (Model.HasFilters)
+        {
+            <text>
+                No guides match your filters. Try a different category or
+                <a asp-page="Index" class="alert-link">clear the filters</a>.
+                If you still need help, <a asp-page="/Tickets/Create" class="alert-link">submit a ticket</a>.
+            </text>
+        }
+        else
+        {
+            <text>There are no troubleshooting guides yet. <a asp-page="/Tickets/Create" class="alert-link">Submit a ticket</a> to get help.</text>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted small mb-2" role="status">
+        Showing @Model.Guides.Count @(Model.Guides.Count == 1 ? "guide" : "guides")@(Model.Category is { } selected ? $" in {TicketDisplay.Name(selected)}" : "").
+    </p>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var guide in Model.Guides)
+        {
+            <div class="col">
+                <article class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge text-bg-light border">@TicketDisplay.Name(guide.Category)</span>
+                        </div>
+                        <h2 class="h5 card-title">@guide.Title</h2>
+                        <p class="card-text text-muted">@guide.Summary</p>
+                        <div class="mt-auto">
+                            <a asp-page="Details" asp-route-id="@guide.Id" class="btn btn-primary btn-sm"
+                               aria-label="View guide: @guide.Title">View Guide</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
