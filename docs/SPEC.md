@@ -4,7 +4,7 @@
 **Date:** 2026-12-03
 **Status:** Implemented — core requirements and stretch feature S-1 (Dashboard). S-2 is not implemented.
 **Revision 1.1:** records the implemented Dashboard (§10) and the actual testing approach (§9): automated tests now also cover database queries and PageModel behavior; rendered UI is verified manually. Functional requirements, architecture, and scope are unchanged.
-**Related documents:** [CONTEXT.md](../CONTEXT.md) · [ADR 0001](adr/0001-shared-access-without-authentication.md) · [ADR 0002](adr/0002-direct-dbcontext-in-pagemodels.md)
+**Related documents:** [CONTEXT.md](../CONTEXT.md) · [ADR 0001](adr/0001-shared-access-without-authentication.md) · [ADR 0002](adr/0002-direct-dbcontext-in-pagemodels.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [USER-GUIDE.md](USER-GUIDE.md) · [TEST-REPORT.md](TEST-REPORT.md)
 
 The key words **MUST**, **SHOULD**, and **MAY** indicate requirement strength.
 
@@ -208,7 +208,7 @@ The top navbar (shared `_Layout`) contains: **Home · Submit Ticket · Tickets �
 - Shows all 10 fields read-only in a Bootstrap card. The description preserves line breaks.
 - Shows the TempData success message when present.
 - **Status update form** (POST), shown only when the ticket is not Closed:
-  - a dropdown populated from `GetAllowedTransitions(currentStatus)`, plus a **Save** button;
+  - a dropdown populated from `GetAllowedTransitions(currentStatus)`, plus a **Save Status** button;
   - on success, redirects (POST-Redirect-GET) back to the same page with "Status updated to {status}.";
   - if `InvalidOperationException` is thrown, redisplays the page with a validation message;
   - a POST for a nonexistent ticket id returns 404.
@@ -326,7 +326,7 @@ Data-driven tests (`[DataRow]`) SHOULD be used for the transition matrices.
 Other unit tests cover the submission input model's validation (required fields, length limits, email format, Priority default), `TicketDisplay` display names and badge classes, and the demo ticket seed data (12 tickets covering every category, priority, and status, with fictional `@example.com` emails).
 
 ### 9.2 Automated query and PageModel tests (MSTest, in-memory SQLite)
-Razor PageModels are constructed directly with an `AppDbContext` connected to an isolated in-memory SQLite database (one persistence test uses a uniquely named temporary database file instead). The app's migrations are applied, and demo tickets are seeded where needed. There is no web server or browser, so these tests check PageModel results and data, not rendered HTML.
+Razor PageModels are constructed directly with an `AppDbContext` connected to an isolated in-memory SQLite database (two persistence tests use uniquely named temporary database files instead). The app's migrations are applied, and demo tickets are seeded where needed. There is no web server or browser, so these tests check PageModel results and data, not rendered HTML.
 
 | Area | Covered behavior |
 |---|---|
